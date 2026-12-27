@@ -4,24 +4,6 @@
 	"parameters": {
 		"factoryName": {
 			"value": "dev-adf-cicdtest"
-		},
-		"LS_ADLS_accountKey": {
-			"value": ""
-		},
-		"LS_AzureSQL_password": {
-			"value": ""
-		},
-		"LS_ADLS_properties_typeProperties_url": {
-			"value": "https://claimspractice.dfs.core.windows.net/"
-		},
-		"LS_AzureSQL_properties_typeProperties_server": {
-			"value": "practiceadftesting.database.windows.net"
-		},
-		"LS_AzureSQL_properties_typeProperties_database": {
-			"value": "Test"
-		},
-		"LS_AzureSQL_properties_typeProperties_userName": {
-			"value": "sqladmin"
 		}
 	}
 }
