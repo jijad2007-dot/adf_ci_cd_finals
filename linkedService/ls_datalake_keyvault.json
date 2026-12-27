@@ -11,7 +11,7 @@
 					"referenceName": "ls_az_keyvault",
 					"type": "LinkedServiceReference"
 				},
-				"secretName": "dev-datalake-key"
+				"secretName": "datalakekey"
 			}
 		}
 	}
