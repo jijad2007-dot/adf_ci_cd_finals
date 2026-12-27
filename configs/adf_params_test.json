@@ -1,5 +1,5 @@
 {
   "ls_az_keyvault_properties_typeProperties_baseUrl": "https://kv-storage-test-key.vault.azure.net/",
-  "ls_az_datalake_kv_properties_typeProperties_url": "https://testclaimsstorage.dfs.core.windows.net",
+  "ls_datalake_keyvault_properties_typeProperties_url": "https://testclaimsstorage.dfs.core.windows.net",
   "factoryName":"testdevcicd"
 }
