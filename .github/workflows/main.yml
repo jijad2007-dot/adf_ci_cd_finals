@@ -24,34 +24,33 @@ jobs:
 
 # Validates all of the Data Factory resources in the repository. You'll get the same validation errors as when "Validate All" is selected.
       - name: Validate
-        run: npm run build validate ${{github.workspace}}/ /subscriptions/${{ secrets.AZURE_SUBSCRIPTION_ID }}/resourceGroups/RS1/providers/Microsoft.DataFactory/factories/dev-adf-cicdtest # (2) The validate command needs the root folder location of your repository where all the objects are stored. And the 2nd parameter is the resourceID of the ADF instance 
-        working-directory: ${{github.workspace}}/build
-        
+        run: npm run build validate ${{ github.workspace }}/ /subscriptions/${{ secrets.AZURE_SUBSCRIPTION_ID }}/resourceGroups/RS1/providers/Microsoft.DataFactory/factories/dev-adf-cicdtest
+        working-directory: ${{ github.workspace }}/build
+
       - name: Validate and Generate ARM template
-        run: npm run build export ${{github.workspace}}/ /subscriptions/${{ secrets.AZURE_SUBSCRIPTION_ID }}/resourceGroups/RS2_Test/providers/Microsoft.DataFactory/factories/testdevcicd "ExportedArmTemplate"  # (3) The build command, as validate, needs the root folder location of your repository where all the objects are stored. And the 2nd parameter is the resourceID of the ADF instance. The 3rd parameter is the exported ARM template artifact name 
-        working-directory: ${{github.workspace}}/build
- 
+        run: npm run build export ${{ github.workspace }}/ /subscriptions/${{ secrets.AZURE_SUBSCRIPTION_ID }}/resourceGroups/RS1/providers/Microsoft.DataFactory/factories/dev-adf-cicdtest "ExportedArmTemplate"
+        working-directory: ${{ github.workspace }}/build
+
 # In order to leverage the artifact in another job, we need to upload it with the upload action 
       - name: upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ExportedArmTemplate # (4) use the same artifact name you used in the previous export step
-          path: ${{github.workspace}}/build/ExportedArmTemplate
+          name: ExportedArmTemplate
+          path: ${{ github.workspace }}/build/ExportedArmTemplate
 
   release:
-   needs: build
-   runs-on: ubuntu-latest
-   steps:
-     - name: Checkout repo
-       uses: actions/checkout@v3  
-     
- # we 1st download the previously uploaded artifact so we can leverage it later in the release job     
-     - name: Download a Build Artifact
-       uses: actions/download-artifact@v4
-       with:
-          name: ExportedArmTemplate # (5) Artifact name
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Download a Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ExportedArmTemplate
           path: ExportedArmTemplate
-      
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -60,6 +59,7 @@ jobs:
       - name: Update ARM template parameters from config
         run: |
           python scripts/update_arm_template.py ExportedArmTemplate/ARMTemplateParametersForFactory.json configs/adf_params_test.json
+
       - name: Login via Az module
         uses: azure/login@v1
         with:
@@ -73,8 +73,9 @@ jobs:
         with:
           resourceGroupName: RS2_Test
           dataFactoryName: testdevcicd
-          armTemplateFile: ARMTemplateForFactory.json
-          armTemplateParametersFile: ARMTemplateParametersForFactory.json
-          additionalParameters: ls_az_datalake_accountKey=${{ secrets.TEST_DATALAKE_SECRET }} ls_az_datalake_properties_typeProperties_url=https://testclaimsstorage.dfs.core.windows.net ls_az_keyvault_properties_typeProperties_baseUrl=https://kv-storage-test-key.vault.azure.net ls_datalake_keyvault_properties_typeProperties_url=https://testclaimsstorage.dfs.core.windows.net
+          armTemplateFile: ExportedArmTemplate/ARMTemplateForFactory.json
+          armTemplateParametersFile: ExportedArmTemplate/ARMTemplateParametersForFactory.json
+          #additionalParameters: ls_az_datalake_accountKey=${{ secrets.TEST_DATALAKE_SECRET }} ls_az_datalake_properties_typeProperties_url=https://testclaimsstorage.dfs.core.windows.net ls_az_keyvault_properties_typeProperties_baseUrl=https://kv-storage-test-key.vault.azure.net ls_datalake_keyvault_properties_typeProperties_url=https://testclaimsstorage.dfs.core.windows.net
+          # (10) Parameters which will be replaced in the ARM template. Expected format 'key1=value key2=value keyN=value'. At the minimum here you should provide the target ADF name parameter. Check the ARMTemplateParametersForFactory.json file for all the parameters that are expected in your scenario
          
-          # skipAzModuleInstallation:  # Parameters which skip the Az module installation. Optional, default is false.      
+          # skipAzModuleInstallation:  # Parameters which skip the Az module installation. Optional, default is false.   
