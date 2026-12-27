@@ -1,10 +1,6 @@
 {
 	"name": "ds_output_kv",
 	"properties": {
-		"linkedServiceName": {
-			"referenceName": "ls_datalake_keyvault",
-			"type": "LinkedServiceReference"
-		},
 		"annotations": [],
 		"type": "DelimitedText",
 		"typeProperties": {
