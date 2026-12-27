@@ -1,0 +1,27 @@
+{
+	"name": "PL_python_git_ci_cd",
+	"properties": {
+		"activities": [
+			{
+				"name": "Set variable1",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "vtest",
+					"value": "test"
+				}
+			}
+		],
+		"variables": {
+			"vtest": {
+				"type": "String"
+			}
+		},
+		"annotations": []
+	}
+}
