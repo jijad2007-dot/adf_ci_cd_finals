@@ -3,7 +3,7 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "Copy data1",
+				"name": "copy move file input to output",
 				"type": "Copy",
 				"dependsOn": [],
 				"policy": {
