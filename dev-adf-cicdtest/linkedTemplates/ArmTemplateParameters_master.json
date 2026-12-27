@@ -5,21 +5,6 @@
 		"factoryName": {
 			"value": "dev-adf-cicdtest"
 		},
-		"ls_az_datalake_accountKey": {
-			"value": ""
-		},
-		"kv_dev_properties_typeProperties_baseUrl": {
-			"value": "https://kv-storage-dev-key.vault.azure.net/"
-		},
-		"ls_az_datalake_properties_typeProperties_url": {
-			"value": "https://claimspractice.dfs.core.windows.net"
-		},
-		"ls_datalake_keyvault_properties_typeProperties_url": {
-			"value": "https://claimspractice.dfs.core.windows.net"
-		},
-		"ls_az_keyvault_properties_typeProperties_baseUrl": {
-			"value": "https://kv-storage-dev-key.vault.azure.net/"
-		},
 		"containerUri": {
 			"value": ""
 		},
