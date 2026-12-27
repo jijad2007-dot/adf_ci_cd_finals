@@ -50,8 +50,14 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: ExportedArmTemplate # (5) Artifact name
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
 
-
+      - name: Update ARM template parameters from config
+        run: |
+          python scripts/update_arm_template.py ExportedArmTemplate/ARMTemplateParametersForFactory.json configs/adf_params_test.json
       - name: Login via Az module
         uses: azure/login@v1
         with:
