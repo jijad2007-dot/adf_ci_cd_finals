@@ -67,6 +67,6 @@ jobs:
           dataFactoryName: testdevcicd
           armTemplateFile: ARMTemplateForFactory.json
           armTemplateParametersFile: ARMTemplateParametersForFactory.json
-          additionalParameters: ls_az_datalake_accountKey=${{ secrets.TEST_DATALAKE_SECRET }} ls_az_datalake_properties_typeProperties_url=https://testclaimsstorage.dfs.core.windows.net kv_dev_properties_typeProperties_baseUrl=https://kv-storage-test-key.vault.azure.net ls_datalake_keyvault_properties_typeProperties_url=https://testclaimsstorage.dfs.core.windows.net
+          additionalParameters: ls_az_datalake_accountKey=${{ secrets.TEST_DATALAKE_SECRET }} ls_az_datalake_properties_typeProperties_url=https://testclaimsstorage.dfs.core.windows.net kv_test_properties_typeProperties_baseUrl=https://kv-storage-test-key.vault.azure.net ls_datalake_keyvault_properties_typeProperties_url=https://testclaimsstorage.dfs.core.windows.net
          
           # skipAzModuleInstallation:  # Parameters which skip the Az module installation. Optional, default is false.      
