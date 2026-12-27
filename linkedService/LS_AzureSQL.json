@@ -1,0 +1,17 @@
+{
+	"name": "LS_AzureSQL",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "practiceadftesting.database.windows.net",
+			"database": "Test",
+			"encrypt": "mandatory",
+			"trustServerCertificate": true,
+			"authenticationType": "SQL",
+			"userName": "sqladmin",
+			"encryptedCredential": "ew0KICAiVmVyc2lvbiI6ICIyMDE3LTExLTMwIiwNCiAgIlByb3RlY3Rpb25Nb2RlIjogIktleSIsDQogICJTZWNyZXRDb250ZW50VHlwZSI6ICJQbGFpbnRleHQiLA0KICAiQ3JlZGVudGlhbElkIjogIkRBVEFGQUNUT1JZQDFCNEQ4ODE0LThFRUEtNEQwQS04QzYxLTM3RTA4ODc0OEE3QV9jYTUxMDU1OC1hMmVmLTQ0YjItYmNjMy00YjQyZTgzODE4YzAiDQp9"
+		}
+	}
+}
