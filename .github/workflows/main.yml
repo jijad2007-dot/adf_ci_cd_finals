@@ -1,3 +1,4 @@
+name: ADF CI-CD DEV-STAGING-PROD
 on:
   push:
     branches:
@@ -8,6 +9,9 @@ permissions:
   contents: read
 
 jobs:
+# ==========================================
+# JOB 1: BUILD - EXPORT FROM DEV
+# ==========================================
   build:
     runs-on: ubuntu-latest
     steps:
@@ -23,11 +27,11 @@ jobs:
         working-directory: ${{ github.workspace }}/build # (1) provide the folder location of the package.json file
 
 # Validates all of the Data Factory resources in the repository. You'll get the same validation errors as when "Validate All" is selected.
-      - name: Validate
+      - name: Validate DEV ADF
         run: npm run build validate ${{ github.workspace }}/ /subscriptions/${{ secrets.AZURE_SUBSCRIPTION_ID }}/resourceGroups/RS1/providers/Microsoft.DataFactory/factories/dev-adf-cicdtest
         working-directory: ${{ github.workspace }}/build
 
-      - name: Validate and Generate ARM template
+      - name: Export ARM Template from DEV
         run: npm run build export ${{ github.workspace }}/ /subscriptions/${{ secrets.AZURE_SUBSCRIPTION_ID }}/resourceGroups/RS1/providers/Microsoft.DataFactory/factories/dev-adf-cicdtest "ExportedArmTemplate"
         working-directory: ${{ github.workspace }}/build
 
@@ -37,8 +41,10 @@ jobs:
         with:
           name: ExportedArmTemplate
           path: ${{ github.workspace }}/build/ExportedArmTemplate
-
-  release:
+  # ==========================================
+  # JOB 2: DEPLOY TO STAGING
+  # ==========================================
+  deploy_staging:
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -56,7 +62,7 @@ jobs:
         with:
           python-version: '3.x'
 
-      - name: Update ARM template parameters from config
+      - name: Update STAGING Parameters
         run: |
           python scripts/update_arm_template.py ExportedArmTemplate/ARMTemplateParametersForFactory.json configs/adf_params_test.json
 
@@ -68,7 +74,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           enable-AzPSSession: true 
 
-      - name: data-factory-deploy
+      - name: Deploy to STAGING
         uses: Azure/data-factory-deploy-action@v1.2.0
         with:
           resourceGroupName: RS2_Test
@@ -79,3 +85,51 @@ jobs:
           # (10) Parameters which will be replaced in the ARM template. Expected format 'key1=value key2=value keyN=value'. At the minimum here you should provide the target ADF name parameter. Check the ARMTemplateParametersForFactory.json file for all the parameters that are expected in your scenario
          
           # skipAzModuleInstallation:  # Parameters which skip the Az module installation. Optional, default is false.   
+
+
+         # ==========================================
+  # JOB 3: DEPLOY TO PRODUCTION
+  # ==========================================
+
+  deploy_prod:
+    needs: [build, deploy_staging]
+    runs-on: ubuntu-latest
+
+    # GitHub Production Environment
+    environment:
+      name: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download ORIGINAL ARM Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ExportedArmTemplate
+          path: ExportedArmTemplate
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Update PROD Parameters
+        run: |
+          python scripts/update_arm_template.py ExportedArmTemplate/ARMTemplateParametersForFactory.json configs/adf_params_prod.json
+
+      - name: Azure Login - PROD
+        uses: azure/login@v1
+        with:
+          client-id: ${{ secrets.PROD_AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to PROD
+        uses: Azure/data-factory-deploy-action@v1.2.0
+        with:
+          resourceGroupName: RS3_Prod
+          dataFactoryName: prod-adf-cicd
+          armTemplateFile: ExportedArmTemplate/ARMTemplateForFactory.json
+          armTemplateParametersFile: ExportedArmTemplate/ARMTemplateParametersForFactory.json
+          # Add PROD-specific additionalParameters here.
