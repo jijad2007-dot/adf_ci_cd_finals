@@ -1,0 +1,16 @@
+{
+	"name": "dev-adf-cicdtest",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "centralindia",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "1d02ddcd-44c3-48d7-bb96-22363db8ecdd",
+		"tenantId": "4b087abe-6413-4588-be41-1f80a0c6dd80"
+	}
+}
