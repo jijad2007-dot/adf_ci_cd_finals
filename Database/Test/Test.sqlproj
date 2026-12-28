@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <SqlServerVersion>SqlAzure</SqlServerVersion>
-    <ProjectName>EmployeeDB</ProjectName>
+    <ProjectName>Test</ProjectName>
   </PropertyGroup>
 
   <ItemGroup>
