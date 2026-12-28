@@ -1,0 +1,17 @@
+{
+	"name": "ls_az_sqlconnection",
+	"properties": {
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"connectionString": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "kv_sql_connection",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "sqlconnection"
+			}
+		}
+	}
+}
