@@ -26,7 +26,7 @@ jobs:
 
     steps:
 
-      # 1. Checkout tested source code
+      # 1. Checkout Repository
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
@@ -76,16 +76,14 @@ jobs:
             exit 1
           fi
 
-          echo "DACPAC found successfully"
-
           echo "DACPAC_PATH=$DACPAC_PATH" >> "$GITHUB_ENV"
+          echo "DACPAC found successfully"
 
       # 6. Install SqlPackage
       - name: Install SqlPackage
         shell: bash
         run: |
           dotnet tool install --global Microsoft.SqlPackage
-
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
       # 7. Verify SqlPackage
@@ -93,7 +91,7 @@ jobs:
         run: |
           sqlpackage /Version
 
-      # 8. Azure Login using Federated Credentials
+      # 8. Azure Login using Production Federated Credential
       - name: Azure Login
         uses: azure/login@v2
         with:
@@ -105,17 +103,29 @@ jobs:
       - name: Verify Azure Subscription
         shell: bash
         run: |
-          echo "Checking Azure subscription..."
-
+          echo "Current Azure subscription:"
           az account show \
-            --query "{subscription:id, name:name}" \
+            --query "{Name:name,Subscription:id}" \
             --output table
 
-      # 10. Retrieve PROD SQL Connection from Key Vault
+      # 10. Verify Production SQL Server
+      - name: Verify Production SQL Server
+        shell: bash
+        run: |
+          echo "Checking Production SQL Server..."
+
+          az sql server show \
+            --name practice-prod \
+            --resource-group RS3_PROD \
+            --query "{Name:name,ResourceGroup:resourceGroup,FQDN:fullyQualifiedDomainName}" \
+            --output table
+
+          echo "Production SQL Server verified"
+
+      # 11. Retrieve Production SQL Connection from Key Vault
       - name: Get PROD SQL Connection from Key Vault
         shell: bash
         run: |
-
           SQL_CONNECTION=$(az keyvault secret show \
             --vault-name kv-sqlserver-Prod-key \
             --name sqlconnection \
@@ -127,10 +137,8 @@ jobs:
             exit 1
           fi
 
-          # Validate connection string without displaying credentials
-          if [[ "$SQL_CONNECTION" != *"Server="* ]] &&
-             [[ "$SQL_CONNECTION" != *"Data Source="* ]]; then
-            echo "ERROR: Invalid SQL connection string"
+          if [[ "$SQL_CONNECTION" != *"practice-prod.database.windows.net"* ]]; then
+            echo "ERROR: Key Vault connection string does not match Production SQL Server"
             exit 1
           fi
 
@@ -147,7 +155,7 @@ jobs:
 
           echo "Production SQL connection retrieved successfully"
 
-      # 11. Deploy DACPAC to Production
+      # 12. Deploy DACPAC to Production
       - name: Deploy SQL Database to PROD
         uses: azure/sql-action@v2
         with:
@@ -155,17 +163,17 @@ jobs:
           path: ${{ env.DACPAC_PATH }}
           action: publish
 
-      # 12. Production Deployment Summary
+      # 13. Deployment Summary
       - name: Production Deployment Completed
         if: success()
         shell: bash
         run: |
-
           echo "================================"
           echo "SQL DEPLOYMENT SUCCESSFUL"
           echo "================================"
           echo "Environment: PRODUCTION"
-          echo "Resource Group: RS3"
+          echo "Resource Group: RS3_PROD"
+          echo "SQL Server: practice-prod.database.windows.net"
           echo "Key Vault: kv-sqlserver-Prod-key"
           echo "Secret: sqlconnection"
           echo "DACPAC: Test.dacpac"
