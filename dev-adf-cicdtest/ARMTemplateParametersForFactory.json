@@ -5,11 +5,17 @@
 		"factoryName": {
 			"value": "dev-adf-cicdtest"
 		},
+		"kv_sql_connection_properties_typeProperties_baseUrl": {
+			"value": "https://kv-sqlserver-dev-key.vault.azure.net/"
+		},
 		"ls_az_datalake_kv_properties_typeProperties_url": {
 			"value": "https://claimspractice.dfs.core.windows.net"
 		},
 		"ls_az_keyvault_properties_typeProperties_baseUrl": {
 			"value": "https://kv-storage-dev-key.vault.azure.net/"
+		},
+		"ls_az_sqlconnection_properties_typeProperties_connectionString_secretName": {
+			"value": "sqlconnection"
 		}
 	}
 }

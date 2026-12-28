@@ -7,6 +7,10 @@
 			"metadata": "Data Factory name",
 			"defaultValue": "dev-adf-cicdtest"
 		},
+		"kv_sql_connection_properties_typeProperties_baseUrl": {
+			"type": "string",
+			"defaultValue": "https://kv-sqlserver-dev-key.vault.azure.net/"
+		},
 		"ls_az_datalake_kv_properties_typeProperties_url": {
 			"type": "string",
 			"defaultValue": "https://claimspractice.dfs.core.windows.net"
@@ -14,6 +18,10 @@
 		"ls_az_keyvault_properties_typeProperties_baseUrl": {
 			"type": "string",
 			"defaultValue": "https://kv-storage-dev-key.vault.azure.net/"
+		},
+		"ls_az_sqlconnection_properties_typeProperties_connectionString_secretName": {
+			"type": "string",
+			"defaultValue": "sqlconnection"
 		},
 		"containerUri": {
 			"type": "string",
@@ -42,11 +50,17 @@
 					"factoryName": {
 						"value": "[parameters('factoryName')]"
 					},
+					"kv_sql_connection_properties_typeProperties_baseUrl": {
+						"value": "[parameters('kv_sql_connection_properties_typeProperties_baseUrl')]"
+					},
 					"ls_az_keyvault_properties_typeProperties_baseUrl": {
 						"value": "[parameters('ls_az_keyvault_properties_typeProperties_baseUrl')]"
 					},
 					"ls_az_datalake_kv_properties_typeProperties_url": {
 						"value": "[parameters('ls_az_datalake_kv_properties_typeProperties_url')]"
+					},
+					"ls_az_sqlconnection_properties_typeProperties_connectionString_secretName": {
+						"value": "[parameters('ls_az_sqlconnection_properties_typeProperties_connectionString_secretName')]"
 					}
 				}
 			},
