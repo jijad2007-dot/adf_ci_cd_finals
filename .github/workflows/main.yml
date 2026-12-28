@@ -1,7 +1,13 @@
+name: ADF CI-CD DEV-STAGING-PROD
 on:
   push:
     branches:
       - main
+    paths:
+      - 'adf_publish/**'
+      - 'factory/**'
+      - 'linkedTemplates/**'
+      - '.github/workflows/main.yml'
 
 permissions:
   id-token: write
