@@ -1,3 +1,4 @@
+
 name: Deploy SQL Database to PROD
 
 on:
@@ -25,7 +26,7 @@ jobs:
 
     steps:
 
-      # 1. Checkout GitHub Repository
+      # 1. Checkout tested source code
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
@@ -41,15 +42,7 @@ jobs:
       - name: Verify SQL Project Files
         shell: bash
         run: |
-
-          echo "Current directory:"
-          pwd
-
-          echo "GitHub workspace:"
-          echo "$GITHUB_WORKSPACE"
-
-          echo "Files inside Database/Test:"
-          ls -la Database/Test/
+          echo "Checking SQL project files..."
 
           if [ ! -f "Database/Test/Test.sqlproj" ]; then
             echo "ERROR: Test.sqlproj not found"
@@ -61,7 +54,7 @@ jobs:
             exit 1
           fi
 
-          echo "SUCCESS: Required SQL project files found"
+          echo "SUCCESS: SQL project files found"
 
       # 4. Build SQL Project
       - name: Build SQL Project
@@ -73,27 +66,24 @@ jobs:
       - name: Locate DACPAC
         shell: bash
         run: |
-
           DACPAC_PATH=$(find Database/Test/bin \
             -type f \
             -name 'Test.dacpac' \
             -print -quit)
 
           if [ -z "$DACPAC_PATH" ]; then
-            echo "ERROR: DACPAC file not found"
+            echo "ERROR: DACPAC not found"
             exit 1
           fi
 
-          echo "DACPAC found: $DACPAC_PATH"
+          echo "DACPAC found successfully"
 
-          echo "DACPAC_PATH=$DACPAC_PATH" \
-            >> "$GITHUB_ENV"
+          echo "DACPAC_PATH=$DACPAC_PATH" >> "$GITHUB_ENV"
 
       # 6. Install SqlPackage
       - name: Install SqlPackage
         shell: bash
         run: |
-
           dotnet tool install --global Microsoft.SqlPackage
 
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
@@ -111,7 +101,17 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # 9. Retrieve Production SQL Connection from Key Vault
+      # 9. Verify Azure Subscription
+      - name: Verify Azure Subscription
+        shell: bash
+        run: |
+          echo "Checking Azure subscription..."
+
+          az account show \
+            --query "{subscription:id, name:name}" \
+            --output table
+
+      # 10. Retrieve PROD SQL Connection from Key Vault
       - name: Get PROD SQL Connection from Key Vault
         shell: bash
         run: |
@@ -127,6 +127,19 @@ jobs:
             exit 1
           fi
 
+          # Validate connection string without displaying credentials
+          if [[ "$SQL_CONNECTION" != *"Server="* ]] &&
+             [[ "$SQL_CONNECTION" != *"Data Source="* ]]; then
+            echo "ERROR: Invalid SQL connection string"
+            exit 1
+          fi
+
+          if [[ "$SQL_CONNECTION" != *"Initial Catalog="* ]] &&
+             [[ "$SQL_CONNECTION" != *"Database="* ]]; then
+            echo "ERROR: Database name missing from connection string"
+            exit 1
+          fi
+
           echo "::add-mask::$SQL_CONNECTION"
 
           echo "PROD_SQL_CONNECTION_STRING=$SQL_CONNECTION" \
@@ -134,7 +147,7 @@ jobs:
 
           echo "Production SQL connection retrieved successfully"
 
-      # 10. Deploy DACPAC to Production Database
+      # 11. Deploy DACPAC to Production
       - name: Deploy SQL Database to PROD
         uses: azure/sql-action@v2
         with:
@@ -142,15 +155,17 @@ jobs:
           path: ${{ env.DACPAC_PATH }}
           action: publish
 
-      # 11. Deployment Summary
+      # 12. Production Deployment Summary
       - name: Production Deployment Completed
         if: success()
+        shell: bash
         run: |
 
           echo "================================"
           echo "SQL DEPLOYMENT SUCCESSFUL"
           echo "================================"
           echo "Environment: PRODUCTION"
+          echo "Resource Group: RS3"
           echo "Key Vault: kv-sqlserver-Prod-key"
           echo "Secret: sqlconnection"
           echo "DACPAC: Test.dacpac"
