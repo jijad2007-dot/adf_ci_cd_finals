@@ -91,45 +91,45 @@ jobs:
   # JOB 3: DEPLOY TO PRODUCTION
   # ==========================================
 
-  deploy_prod:
-    needs: [build, deploy_staging]
-    runs-on: ubuntu-latest
+#  deploy_prod:
+#    needs: [build, deploy_staging]
+#    runs-on: ubuntu-latest
 
-    # GitHub Production Environment
-    environment:
-      name: production
+    ###### GitHub Production Environment
+    #environment:
+    #  name: production
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+  #  steps:
+   #   - name: Checkout repository
+  #      uses: actions/checkout@v4
 
-      - name: Download ORIGINAL ARM Artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: ExportedArmTemplate
-          path: ExportedArmTemplate
+   #   - name: Download ORIGINAL ARM Artifact
+    #    uses: actions/download-artifact@v4
+     #   with:
+    #      name: ExportedArmTemplate
+    #      path: ExportedArmTemplate
 
-      - name: Setup Python
+   #   - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
 
-      - name: Update PROD Parameters
-        run: |
-          python scripts/update_arm_template.py ExportedArmTemplate/ARMTemplateParametersForFactory.json configs/adf_params_prod.json
+  #    - name: Update PROD Parameters
+  #      run: |
+   #       python scripts/update_arm_template.py ExportedArmTemplate/ARMTemplateParametersForFactory.json configs/adf_params_prod.json
 
-      - name: Azure Login - PROD
-        uses: azure/login@v1
-        with:
-          client-id: ${{ secrets.PROD_AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+    #  - name: Azure Login - PROD
+    #    uses: azure/login@v1
+     #   with:
+      #    client-id: ${{ secrets.PROD_AZURE_CLIENT_ID }}
+      #    tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+       #   subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Deploy to PROD
-        uses: Azure/data-factory-deploy-action@v1.2.0
-        with:
-          resourceGroupName: RS3_Prod
-          dataFactoryName: prod-adf-cicd
-          armTemplateFile: ExportedArmTemplate/ARMTemplateForFactory.json
-          armTemplateParametersFile: ExportedArmTemplate/ARMTemplateParametersForFactory.json
+  #    - name: Deploy to PROD
+   #     uses: Azure/data-factory-deploy-action@v1.2.0
+    #    with:
+     #     resourceGroupName: RS3_Prod
+     #     dataFactoryName: prod-adf-cicd
+    #      armTemplateFile: ExportedArmTemplate/ARMTemplateForFactory.json
+     #     armTemplateParametersFile: ExportedArmTemplate/ARMTemplateParametersForFactory.json
           # Add PROD-specific additionalParameters here.
