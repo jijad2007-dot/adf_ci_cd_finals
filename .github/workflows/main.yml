@@ -1,4 +1,4 @@
-name: ADF CI-CD DEV-STAGING-PROD
+#name: ADF CI-CD DEV-STAGING-PROD
 on:
   push:
     branches:
