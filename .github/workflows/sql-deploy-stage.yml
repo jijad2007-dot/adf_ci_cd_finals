@@ -1,0 +1,98 @@
+name: Deploy SQL Database to Stage
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Database/**'
+      - '.github/workflows/sql-deploy-stage.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-sql-stage:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # 1. Checkout GitHub repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Setup .NET
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.x'
+
+      # 3. Build SQL Project
+      - name: Build SQL Project
+        run: |
+          dotnet build Database/Test/Test.sqlproj \
+            --configuration Release
+
+      # 4. Locate DACPAC
+      - name: Locate DACPAC
+        shell: bash
+        run: |
+          DACPAC_PATH=$(find Database/Test/bin \
+            -name 'Test.dacpac' \
+            -print -quit)
+
+          if [ -z "$DACPAC_PATH" ]; then
+            echo "DACPAC file not found"
+            exit 1
+          fi
+
+          echo "DACPAC_PATH=$DACPAC_PATH" >> $GITHUB_ENV
+
+      # 5. Login to Azure using Federated Credentials
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # 6. Retrieve SQL connection string from Key Vault
+      - name: Get SQL Connection from Key Vault
+        shell: bash
+        run: |
+          SQL_CONNECTION=$(az keyvault secret show \
+            --vault-name sqlconnection \
+            --name STAGE_SQL_CONNECTION_STRING \
+            --query value \
+            --output tsv)
+
+          if [ -z "$SQL_CONNECTION" ]; then
+            echo "SQL connection string not found"
+            exit 1
+          fi
+
+          echo "::add-mask::$SQL_CONNECTION"
+
+          echo "STAGE_SQL_CONNECTION_STRING=$SQL_CONNECTION" \
+            >> $GITHUB_ENV
+
+      # 7. Deploy DACPAC to Azure SQL Database
+      - name: Deploy SQL Database to Stage
+        uses: azure/sql-action@v2
+        with:
+          connection-string: ${{ env.sqlconnection }}
+          path: ${{ env.DACPAC_PATH }}
+          action: publish
+
+      # 8. Deployment Summary
+      - name: Deployment Completed
+        if: success()
+        run: |
+          echo "SQL deployment successful"
+          echo "Server: practise-test-adftesting.database.windows.net"
+          echo "Database: Test"
+          echo "Environment: STAGE"
