@@ -2,6 +2,6 @@
   "ls_az_keyvault_properties_typeProperties_baseUrl": "https://kv-storage-test-key.vault.azure.net/",
   "ls_az_sqlconnection_properties_typeProperties_connectionString_secretName":"sqlconnection",
   "ls_az_datalake_kv_properties_typeProperties_url": "https://testclaimsstorage.dfs.core.windows.net",
-  "kv_sql_connection_properties_typeProperties_baseUrl":"https://kv-sqlserver-Test-key.vault.azure.net/"
+  "kv_sql_connection_properties_typeProperties_baseUrl":"https://kv-sqlserver-Test-key.vault.azure.net/",
   "factoryName":"testdevcicd"
 }
