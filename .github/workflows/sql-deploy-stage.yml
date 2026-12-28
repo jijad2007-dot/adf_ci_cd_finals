@@ -38,14 +38,14 @@ jobs:
           echo "Current directory:"
           pwd
 
-          echo "Repository files:"
-          ls -la
+          echo "GitHub workspace:"
+          echo "$GITHUB_WORKSPACE"
 
           echo "Files inside Database/Test:"
           ls -la Database/Test/
 
-          echo "Exact filenames:"
-          find Database/Test -maxdepth 1 -type f -printf '%f\n'
+          echo "All SQL project files:"
+          find Database/Test -maxdepth 3 -type f
 
           if [ ! -f "Database/Test/Test.sqlproj" ]; then
             echo "ERROR: Test.sqlproj not found"
@@ -83,7 +83,21 @@ jobs:
 
           echo "DACPAC_PATH=$DACPAC_PATH" >> "$GITHUB_ENV"
 
-      # 6. Azure Login using Federated Credentials
+      # 6. Install SqlPackage
+      - name: Install SqlPackage
+        shell: bash
+        run: |
+          dotnet tool install --global Microsoft.SqlPackage
+
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      # 7. Verify SqlPackage
+      - name: Verify SqlPackage
+        shell: bash
+        run: |
+          sqlpackage /Version
+
+      # 8. Azure Login using Federated Credentials
       - name: Azure Login
         uses: azure/login@v2
         with:
@@ -91,7 +105,7 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # 7. Retrieve SQL Connection String from Key Vault
+      # 9. Retrieve SQL Connection String from Key Vault
       - name: Get SQL Connection from Key Vault
         shell: bash
         run: |
@@ -113,7 +127,7 @@ jobs:
 
           echo "SQL connection string retrieved successfully"
 
-      # 8. Deploy DACPAC to Azure SQL Database
+      # 10. Deploy DACPAC to Azure SQL Database
       - name: Deploy SQL Database to Stage
         uses: azure/sql-action@v2
         with:
@@ -121,11 +135,14 @@ jobs:
           path: ${{ env.DACPAC_PATH }}
           action: publish
 
-      # 9. Deployment Summary
+      # 11. Deployment Summary
       - name: Deployment Completed
         if: success()
         run: |
-          echo "SQL deployment successful"
-          echo "Server: practise-test-adftesting.database.windows.net"
+          echo "================================"
+          echo "SQL DEPLOYMENT SUCCESSFUL"
+          echo "================================"
+          echo "Server: stage server"
           echo "Database: Test"
           echo "Environment: STAGE"
+          echo "================================"
