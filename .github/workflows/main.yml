@@ -92,3 +92,11 @@ jobs:
           # additionalParameters:
           # ls_az_keyvault_properties_typeProperties_baseUrl=https://kv-adf-test-dataplatform.vault.azure.net/
           # ls_az_datalake_kv_properties_typeProperties_url=https://sadltestuksouth.dfs.core.windows.net
+      
+      - name: Save Successful ADF Release for Rollback
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ADF-Release-${{ github.run_id }}
+          path: ExportedArmTemplate/
+          retention-days: 90
