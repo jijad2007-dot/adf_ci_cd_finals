@@ -1,0 +1,30 @@
+{
+	"name": "ds_dynamictables",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_az_sqlconnection",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"ds_p_schema": {
+				"type": "string"
+			},
+			"ds_p_table": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [],
+		"typeProperties": {
+			"schema": {
+				"value": "@dataset().ds_p_schema",
+				"type": "Expression"
+			},
+			"table": {
+				"value": "@dataset().ds_p_table",
+				"type": "Expression"
+			}
+		}
+	}
+}
