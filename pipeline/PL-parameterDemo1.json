@@ -186,7 +186,7 @@
 				"typeProperties": {
 					"variableName": "v_email_final_body",
 					"value": {
-						"value": "{\n\"email_recepient\":@{pipeline().parameters.p_email_recipient},\n\"subject\":variables('v_email_subject'),\n\"body\":variables('v_email_body')\n}\n",
+						"value": "@concat(\n    '{',\n    '\"email_recipient\":\"',pipeline().parameters.p_email_recipient,'\",',\n    '\"subject\":\"',variables('v_email_subject'),'\",',\n    '\"Body\":\"',variables('v_email_body'),'\"',\n    '}'\n)\n\n",
 						"type": "Expression"
 					}
 				}
@@ -207,7 +207,7 @@
 			},
 			"p_status": {
 				"type": "string",
-				"defaultValue": "SUCCESS"
+				"defaultValue": "FAILURE"
 			}
 		},
 		"variables": {
