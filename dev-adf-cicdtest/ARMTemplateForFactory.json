@@ -77,7 +77,7 @@
 				"parameters": {
 					"p_tablename": {
 						"type": "string",
-						"defaultValue": "customers1"
+						"defaultValue": "customers2"
 					}
 				},
 				"annotations": []
