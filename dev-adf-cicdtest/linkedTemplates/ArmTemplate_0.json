@@ -493,9 +493,9 @@
 						"type": "WebActivity",
 						"dependsOn": [
 							{
-								"activity": "Copy data1",
+								"activity": "Set email body",
 								"dependencyConditions": [
-									"Completed"
+									"Succeeded"
 								]
 							}
 						],
@@ -514,7 +514,7 @@
 							},
 							"url": "https://prod-18.centralindia.logic.azure.com:443/workflows/2366919c77ce42c89bcbbdebf209a7dc/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=Ec4zg-iKGaEV5H61CDDhrf2p0sebxHjBzh4KCnFlxpc",
 							"body": {
-								"value": "{\"p_tablename\":\"@{pipeline().parameters.p_tablename}\"}",
+								"value": "@variables('v_email_final_body')",
 								"type": "Expression"
 							}
 						}
@@ -542,6 +542,71 @@
 							"waitOnCompletion": true,
 							"parameters": {}
 						}
+					},
+					{
+						"name": "prepare email body",
+						"type": "SetVariable",
+						"dependsOn": [
+							{
+								"activity": "Prepare Subject",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "v_email_body",
+							"value": {
+								"value": "The table @{pipeline().parameters.p_tablename} ingection has been completed and the status is @{pipeline().parameters.p_status}",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "Prepare Subject",
+						"type": "SetVariable",
+						"dependsOn": [],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "v_email_subject",
+							"value": {
+								"value": "@concat(pipeline().parameters.p_tablename,' - ',pipeline().parameters.p_status)",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "Set email body",
+						"type": "SetVariable",
+						"dependsOn": [
+							{
+								"activity": "prepare email body",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "v_email_final_body",
+							"value": {
+								"value": "{\n\"email_recepient\":@{pipeline().parameters.p_email_recipient},\n\"subject\":variables('v_email_subject'),\n\"body\":variables('v_email_body')\n}\n",
+								"type": "Expression"
+							}
+						}
 					}
 				],
 				"policy": {
@@ -555,6 +620,28 @@
 					"p_tablename": {
 						"type": "string",
 						"defaultValue": "Customers"
+					},
+					"p_email_recipient": {
+						"type": "string",
+						"defaultValue": "jijad2007@gmail.com"
+					},
+					"p_status": {
+						"type": "string",
+						"defaultValue": "SUCCESS"
+					}
+				},
+				"variables": {
+					"v_email": {
+						"type": "String"
+					},
+					"v_email_body": {
+						"type": "String"
+					},
+					"v_email_subject": {
+						"type": "String"
+					},
+					"v_email_final_body": {
+						"type": "String"
 					}
 				},
 				"annotations": []
