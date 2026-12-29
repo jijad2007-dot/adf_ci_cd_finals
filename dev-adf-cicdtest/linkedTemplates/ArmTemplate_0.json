@@ -200,6 +200,41 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/ds_dynamictables')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_az_sqlconnection",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"ds_p_schema": {
+						"type": "string"
+					},
+					"ds_p_table": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "AzureSqlTable",
+				"schema": [],
+				"typeProperties": {
+					"schema": {
+						"value": "@dataset().ds_p_schema",
+						"type": "Expression"
+					},
+					"table": {
+						"value": "@dataset().ds_p_table",
+						"type": "Expression"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_az_sqlconnection')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/ds_source')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
@@ -317,11 +352,20 @@
 					"referenceName": "ls_az_datalake_kv",
 					"type": "LinkedServiceReference"
 				},
+				"parameters": {
+					"tablename": {
+						"type": "string"
+					}
+				},
 				"annotations": [],
 				"type": "DelimitedText",
 				"typeProperties": {
 					"location": {
 						"type": "AzureBlobFSLocation",
+						"folderPath": {
+							"value": "@dataset().tablename",
+							"type": "Expression"
+						},
 						"fileSystem": "output"
 					},
 					"columnDelimiter": ",",
@@ -369,7 +413,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/PL_Copy_files')]",
+			"name": "[concat(parameters('factoryName'), '/PL-parameterDemo1')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -377,83 +421,8 @@
 					{
 						"name": "Copy data1",
 						"type": "Copy",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"source": {
-								"type": "DelimitedTextSource",
-								"storeSettings": {
-									"type": "AzureBlobFSReadSettings",
-									"recursive": true,
-									"enablePartitionDiscovery": false
-								},
-								"formatSettings": {
-									"type": "DelimitedTextReadSettings"
-								}
-							},
-							"sink": {
-								"type": "DelimitedTextSink",
-								"storeSettings": {
-									"type": "AzureBlobFSWriteSettings"
-								},
-								"formatSettings": {
-									"type": "DelimitedTextWriteSettings",
-									"quoteAllText": true,
-									"fileExtension": ".txt"
-								}
-							},
-							"enableStaging": false,
-							"translator": {
-								"type": "TabularTranslator",
-								"typeConversion": true,
-								"typeConversionSettings": {
-									"allowDataTruncation": true,
-									"treatBooleanAsNumber": false
-								}
-							}
-						},
-						"inputs": [
-							{
-								"referenceName": "ds_source",
-								"type": "DatasetReference",
-								"parameters": {}
-							}
-						],
-						"outputs": [
-							{
-								"referenceName": "ds_target",
-								"type": "DatasetReference",
-								"parameters": {}
-							}
-						]
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"annotations": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/ds_source')]",
-				"[concat(variables('factoryId'), '/datasets/ds_target')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/PL_Copy_table_datalake')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "copy data from table to data lake",
-						"type": "Copy",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [],
 						"policy": {
 							"timeout": "0.12:00:00",
@@ -492,27 +461,82 @@
 						},
 						"inputs": [
 							{
-								"referenceName": "ds_customers",
+								"referenceName": "ds_dynamictables",
 								"type": "DatasetReference",
-								"parameters": {}
+								"parameters": {
+									"ds_p_schema": {
+										"value": "@pipeline().parameters.p_schemaname",
+										"type": "Expression"
+									},
+									"ds_p_table": {
+										"value": "@pipeline().parameters.p_tablename",
+										"type": "Expression"
+									}
+								}
 							}
 						],
 						"outputs": [
 							{
 								"referenceName": "ds_target",
 								"type": "DatasetReference",
-								"parameters": {}
+								"parameters": {
+									"tablename": {
+										"value": "@pipeline().parameters.p_tablename",
+										"type": "Expression"
+									}
+								}
 							}
 						]
+					},
+					{
+						"name": "Send email",
+						"type": "WebActivity",
+						"dependsOn": [
+							{
+								"activity": "Copy data1",
+								"dependencyConditions": [
+									"Completed"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"method": "POST",
+							"headers": {
+								"Content-Type": "application/json"
+							},
+							"url": "https://prod-18.centralindia.logic.azure.com:443/workflows/2366919c77ce42c89bcbbdebf209a7dc/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=Ec4zg-iKGaEV5H61CDDhrf2p0sebxHjBzh4KCnFlxpc",
+							"body": {
+								"value": "{\"p_tablename\":\"@{pipeline().parameters.p_tablename}\"}",
+								"type": "Expression"
+							}
+						}
 					}
 				],
 				"policy": {
 					"elapsedTimeMetric": {}
 				},
+				"parameters": {
+					"p_schemaname": {
+						"type": "string",
+						"defaultValue": "dbo"
+					},
+					"p_tablename": {
+						"type": "string",
+						"defaultValue": "Customers"
+					}
+				},
 				"annotations": []
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/ds_customers')]",
+				"[concat(variables('factoryId'), '/datasets/ds_dynamictables')]",
 				"[concat(variables('factoryId'), '/datasets/ds_target')]"
 			]
 		}
