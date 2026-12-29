@@ -125,6 +125,34 @@
 					},
 					"waitOnCompletion": true
 				}
+			},
+			{
+				"name": "Prepare email body",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "v_email_body",
+					"value": ""
+				}
+			},
+			{
+				"name": "Prepare Subject",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "v_email_subject",
+					"value": ""
+				}
 			}
 		],
 		"parameters": {
@@ -135,6 +163,25 @@
 			"p_tablename": {
 				"type": "string",
 				"defaultValue": "Customers"
+			},
+			"p_email_recipient": {
+				"type": "string",
+				"defaultValue": "jijad2007@gmail.com"
+			},
+			"p_status": {
+				"type": "string",
+				"defaultValue": "SUCCESS"
+			}
+		},
+		"variables": {
+			"v_email": {
+				"type": "String"
+			},
+			"v_email_body": {
+				"type": "String"
+			},
+			"v_email_subject": {
+				"type": "String"
 			}
 		},
 		"annotations": []
