@@ -1,5 +1,7 @@
 {
   "ls_az_keyvault_properties_typeProperties_baseUrl": "https://kv-storage-prod-key.vault.azure.net/",
   "ls_datalake_keyvault_properties_typeProperties_url": "https://prodclaimsstorage.dfs.core.windows.net",
+  "ls_az_sqlconnection_properties_typeProperties_connectionString_secretName":"sqlconnection",
+  "kv_sql_connection_properties_typeProperties_baseUrl":"https://kv-sqlserver-Test-key.vault.azure.net/",
   "factoryName":"prodadfcicd"
 }
